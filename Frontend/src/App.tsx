@@ -1,35 +1,44 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import React from 'react';
+import { AuthProvider } from './context/AuthContext';
+import { PaymentProvider } from './context/PaymentContext';
+import { Layout } from './components/layout/Layout';
+import { LandingPage } from './components/home/LandingPage';
+import { Dashboard } from './components/dashboard/Dashboard';
+import { useAuth } from './context/AuthContext';
 
-function App() {
-  const [count, setCount] = useState(0)
+import './styles/globals.css';
+
+const AppContent: React.FC = () => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-primary flex items-center justify-center">
+        <div className="glass-surface p-8 text-center">
+          <div className="spinner mx-auto mb-4" />
+          <p className="text-secondary">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <Layout>
+      {user ? <Dashboard /> : <LandingPage />}
+    </Layout>
+  );
+};
+
+function App() {
+  return (
+    <AuthProvider>
+      <PaymentProvider>
+        <div className="App">
+          <AppContent />
+        </div>
+      </PaymentProvider>
+    </AuthProvider>
+  );
 }
 
-export default App
+export default App;
